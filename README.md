@@ -2,6 +2,8 @@
 
 Serie de 9 episodios de estudio basados en los apuntes de la cátedra de Evaluación Psicológica (docente Claudia Escamilla, UCT 2026). Cada episodio es un diálogo entre **Sofía** (psicóloga clínica, explica) y **Tomás** (estudiante, pregunta y pide ejemplos), con mini-repaso a mitad, 4 preguntas tipo prueba con pausa de 5 segundos y cierre con los 5 conceptos clave.
 
+**Escuchar en línea:** https://podcast-evaluacion-psicologica.netlify.app
+
 Orden sugerido: de lo general a lo aplicado. Duración total: **2 h 24 min**.
 
 ## Episodios
