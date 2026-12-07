@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Podcast Evaluación Psicológica</title>
+<meta name="claude:search" content="Reproductor de un podcast de estudio de Evaluación Psicológica con nueve episodios en orden. Se escucha cada episodio con forma de onda, saltos de 15 segundos y control de velocidad; el avance queda guardado y las preguntas tipo prueba aparecen en pantalla durante las pausas. Parecido a una app de podcasts o a un reproductor de audiolibros con fichas de repaso.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study, warm and calm
+   IDEA a radio studio's on-air console: one big tuner band, the episode as a waveform tape, cue lights where the quiz pauses fall
+   PICTURE the current episode's waveform, played part lit, four coral cue marks for the quiz questions
+   COLOUR deep violet console band, white (night: ink violet) desk below, coral accent for questions and progress, lilac support
+   TYPE Outfit for titles and numbers, Inter for text
+   LAYOUT laptop: console band full width (title + now playing + wave + controls), below a two-column desk: episode list left, open episode card right; phone: console, then list, then card */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#13122b);--ink:light-dark(#1b1a3a,#ecebff);--mute:light-dark(#5d5c7d,#a9a7d4);--line:light-dark(#e4e2f5,#2c2a55);--card:light-dark(#f5f4ff,#1c1b3d);--band:#2b2970;--band2:#3a378c;--lila:#cfcbff;--coral:#ff6b4a;--ok:light-dark(#1f8a5c,#5fd39d)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:Outfit,Inter,sans-serif;letter-spacing:-.02em}
+button{font:inherit;cursor:pointer}
+button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto}
+.band{padding:clamp(20px,3.5vw,44px) max(4vw,16px)}
+.console{background:var(--band);color:#fff}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px 20px;margin-bottom:18px}
+.top h1{margin:0;font-size:clamp(22px,3vw,30px);font-weight:600;line-height:1.1}
+.serie{color:var(--lila);font-size:14px}
+.serie b{color:#fff}
+.now{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 18px;align-items:end}
+.big{font-size:clamp(56px,9vw,96px);font-weight:700;line-height:.85;color:var(--lila)}
+.now h2{margin:0;font-size:clamp(22px,3.2vw,36px);line-height:1.08;font-weight:600;text-wrap:balance}
+.now p{margin:4px 0 0;color:var(--lila);font-size:15px}
+.wave{position:relative;height:clamp(96px,14vw,140px);margin:22px 0 6px;display:flex;align-items:center;gap:2px;cursor:pointer;touch-action:none}
+.wave i{flex:1;border-radius:2px;background:#6b68c9;min-height:3px}
+.wave i.on{background:#fff}
+.cue{position:absolute;top:-6px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--coral);box-shadow:0 0 0 3px var(--band)}
+.head{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--coral);pointer-events:none}
+.times{display:flex;justify-content:space-between;font-size:13px;color:var(--lila);font-variant-numeric:tabular-nums}
+.ctl{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px;margin-top:12px}
+.ctl button{min-width:48px;height:48px;border-radius:24px;border:1.5px solid #6b68c9;background:transparent;color:#fff;padding:0 14px;font-weight:600}
+.ctl button:hover{background:var(--band2)}
+.ctl .play{width:72px;height:72px;border-radius:50%;background:var(--coral);border:0;display:grid;place-items:center}
+.ctl .play:hover{background:#ff8166}
+.ctl svg{width:28px;height:28px;fill:#fff}
+.quiz{margin-top:18px;background:#fff;color:#1b1a3a;border-radius:14px;padding:16px 18px;border-left:6px solid var(--coral);display:none}
+.quiz.show{display:block}
+.quiz small{color:#c2401f;font-weight:600;font-size:13px}
+.quiz p{margin:4px 0 10px;font-weight:600;font-size:17px}
+.quiz .ans{font-weight:400;color:#3c3b5c}
+.btn{min-height:44px;border-radius:22px;border:1.5px solid var(--coral);background:transparent;color:#c2401f;padding:0 16px;font-weight:600}
+.desk{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(20px,3vw,40px);align-items:start}
+.list h3,.card h3{margin:0 0 10px;font-size:20px}
+.ep{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:4px 12px;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 6px;color:var(--ink);min-height:60px}
+.ep:hover{background:var(--card)}
+.ep.sel{background:var(--card);box-shadow:inset 4px 0 0 var(--coral)}
+.ep .num{font-size:22px;font-weight:600;color:var(--mute)}
+.ep .t{font-weight:500;line-height:1.3}
+.ep .d{font-size:13px;color:var(--mute);white-space:nowrap;text-align:right}
+.ep .d.ok{color:var(--ok);font-weight:600}
+.ep .bar{grid-column:2/4;height:4px;border-radius:2px;background:var(--line);overflow:hidden}
+.ep .bar span{display:block;height:100%;background:var(--coral)}
+.card{background:var(--card);border-radius:16px;padding:clamp(18px,2.5vw,28px)}
+.card .res{color:var(--mute);margin:0 0 14px}
+.card h4{margin:18px 0 6px;font:600 15px Inter,sans-serif;color:var(--mute)}
+.card ol,.card ul{margin:0;padding-left:22px}
+.card li{margin:4px 0}
+.qa{border-top:1px solid var(--line);padding:10px 0}
+.qa b{display:block;font-weight:600}
+.qa .ans{margin:6px 0 0;color:var(--mute)}
+.qa .btn{margin-top:8px;min-height:36px;font-size:14px}
+.mark{margin-top:16px;display:flex;flex-wrap:wrap;gap:10px}
+.mark .btn{color:var(--ink);border-color:var(--line)}
+.note{font-size:13px;color:var(--mute);margin-top:14px}
+@media(max-width:760px){.desk{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.wave{gap:1px}.ctl{gap:8px}.ctl button{padding:0 10px}}
+@media(prefers-reduced-motion:no-preference){.ctl .play{transition:transform .15s}.ctl .play:active{transform:scale(.94)}}
+</style>
+</head>
+<body>
+<section class="band console">
+  <div class="wrap">
+    <div class="top">
+      <h1>Evaluación Psicológica · Podcast de estudio</h1>
+      <div class="serie" id="serie"></div>
+    </div>
+    <div class="now">
+      <div class="big num" id="nNum">01</div>
+      <div><h2 id="nTit">Cargando…</h2><p id="nSub"></p></div>
+    </div>
+    <div class="wave" id="wave" role="slider" tabindex="0" aria-label="Posición en el episodio" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+    <div class="times"><span id="tCur">0:00</span><span id="tDur">0:00</span></div>
+    <div class="ctl">
+      <button id="bBack" aria-label="Retroceder 15 segundos">−15 s</button>
+      <button id="bPrev" aria-label="Episodio anterior" title="Episodio anterior"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+      <button class="play" id="bPlay" aria-label="Reproducir"><svg viewBox="0 0 24 24" id="icon"><path d="M8 5v14l11-7z"/></svg></button>
+      <button id="bNext" aria-label="Episodio siguiente" title="Episodio siguiente"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+      <button id="bFwd" aria-label="Adelantar 15 segundos">+15 s</button>
+      <button id="bRate" aria-label="Velocidad de reproducción">1×</button>
+    </div>
+    <div class="quiz" id="quiz" aria-live="polite">
+      <small id="qLbl">Pregunta 1 de 4 · piénsala antes de la respuesta</small>
+      <p id="qTxt"></p>
+      <p class="ans" id="qAns" hidden></p>
+      <button class="btn" id="qBtn">Ver respuesta</button>
+    </div>
+  </div>
+</section>
+<section class="band">
+  <div class="wrap desk">
+    <div class="list"><h3>Episodios, en orden de estudio</h3><div id="lista"></div>
+      <p class="note">El avance se guarda en este navegador. Los puntos naranjos sobre la onda marcan las cuatro preguntas tipo prueba de cada episodio.</p></div>
+    <article class="card" id="ficha"></article>
+  </div>
+</section>
+<audio id="aud" preload="metadata"></audio>
+<script>
+{
+const EP = [{"n": "01", "archivo": "01_conceptos_y_modelos", "titulo": "Conceptos y modelos básicos de la Evaluación Psicológica", "dur": 1204.9, "resumen": "Punto de partida del ramo: qué es evaluar (y por qué no es lo mismo que aplicar tests), de dónde viene la disciplina y desde qué modelos teóricos se evalúa.", "temas": ["Los seis ámbitos de aplicación y los cuatro propósitos: diagnóstico, orientación, selección y cambio.", "Distinciones de términos: psicodiagnóstico, testing, assessment; evaluación (assessment) versus valoración (evaluation).", "Historia: Galton, Cattell y Binet como padres de la disciplina, otros autores relevantes y la línea de tiempo de diez hitos (1914–1963).", "Los seis modelos (atributo, dinámico, médico, conductual, cognitivo y constructivista) comparados con los siete ejes de Coan y su formulación (C, P, O, A).", "Los cuatro niveles de inferencia de Sundberg, Tyler y Taplin: muestra, correlato, signo y teórico.", "Objetivos según la demanda, ámbitos de cada modelo y las tres polémicas (idiográfico/nomotético, cualitativo/cuantitativo, tradicional/conductual).", "Marco integrador: cinco grupos de variables, modelo de Staats (ejes diacrónico y sincrónico), requisitos de los repertorios básicos de conducta y definición formal."], "clave": ["La evaluación es un proceso de integración y decisión, no aplicar tests.", "Cuatro propósitos: diagnóstico, orientación, selección y cambio.", "Seis modelos teóricos.", "Cuatro niveles de inferencia.", "Definición formal: describir, clasificar, predecir y, en su caso, explicar y controlar la conducta."], "preguntas": [{"q": "¿Cuál es la diferencia entre evaluación y valoración?", "a": "La evaluación, assessment, examina personas o grupos de personas; la valoración, evaluation, emite juicios de eficiencia, efectividad o calidad sobre programas, intervenciones u objetos.", "s": 1069.4, "e": 1075.4}, {"q": "\"Pedro se aísla porque es introvertido\". ¿Qué riesgo de qué modelo ilustra?", "a": "El riesgo tautológico del modelo del atributo, porque explica una conducta con un rasgo inferido de esa misma conducta.", "s": 1095.4, "e": 1101.4}, {"q": "Nombra los cuatro niveles de inferencia en orden.", "a": "Muestra, correlato, signo y nivel teórico, de Sundberg, Tyler y Taplin, 1973.", "s": 1113.9, "e": 1119.9}, {"q": "¿Qué operaciones científicas exige una demanda de cambio o tratamiento?", "a": "Explicación y control de la conducta, a diferencia del diagnóstico, que se basa en descripción y clasificación, y de orientación y selección, que se basan en predicción.", "s": 1133.9, "e": 1139.9}], "ondas": [0.96, 0.73, 0.8, 0.85, 0.86, 0.78, 0.74, 0.8, 0.66, 0.94, 0.9, 0.77, 0.76, 0.82, 0.88, 0.74, 0.82, 0.85, 0.69, 0.94, 0.87, 0.73, 0.91, 0.91, 0.8, 0.89, 0.97, 0.79, 0.86, 0.79, 0.83, 0.8, 0.95, 0.82, 0.85, 0.84, 0.89, 0.85, 0.87, 0.9, 0.83, 0.88, 0.91, 0.85, 0.88, 0.83, 0.88, 0.91, 0.94, 0.93, 0.89, 1.0, 0.76, 0.83, 0.84, 0.81, 0.66, 0.83, 0.9, 0.78, 0.83, 0.86, 0.89, 0.84, 0.95, 0.91, 0.78, 0.84, 0.78, 0.78, 0.91, 0.88, 0.84, 0.86, 0.91, 0.7, 0.78, 1.0, 0.83, 0.81, 0.82, 0.78, 0.97, 0.76, 0.92, 0.86, 0.81, 0.91, 0.87, 0.81, 0.88, 0.83, 0.89, 0.95, 0.75, 0.86, 0.87, 0.79, 0.82, 0.93, 0.91, 0.8, 0.86, 0.87, 0.9, 0.84, 0.59, 0.85, 0.78, 0.66, 0.85, 0.61, 0.81, 0.56, 0.74, 0.76, 0.76, 0.92, 0.77, 0.71]}, {"n": "02", "archivo": "02_proceso_de_evaluacion", "titulo": "El proceso de evaluación psicológica como procedimiento científico", "dur": 988.8, "resumen": "Cómo se evalúa paso a paso, siguiendo el método científico, con el caso JM (7 años, bajo rendimiento escolar) como hilo conductor.", "temas": ["La evaluación como estudio de casos, la formulación del caso (Nezu y Nezu) y la superación del modelo testológico (Shapiro).", "Características del proceso y cómo lo dividen distintos autores (Maloney y Ward; Nezu y Nezu; Westmeyer y Hageboeck).", "Fase 1: especificar la demanda, filtros éticos (licitud y capacitación), consentimiento informado y condiciones históricas y actuales; entrevista inicial con los padres de JM.", "Fase 2: los cuatro tipos de supuestos (cuantificación, semejanza, asociación predictiva y asociación funcional) y sus enunciados verificables.", "Fase 3: batería de evaluación de JM (WISC-V, Conners, BASC, PROLEC-R, observación en aula), administración y corrección.", "Fase 4: informe escrito, devolución oral, pronóstico y recomendaciones.", "Enfoque interventivo-valorativo (fases 5, 6 y 7), cuándo se indica cada enfoque y la metáfora del embudo (tres niveles de técnicas)."], "clave": ["La evaluación es toma de decisiones y contrastación de hipótesis.", "Cuatro fases del enfoque descriptivo-predictivo.", "Cuatro tipos de supuestos.", "El enfoque interventivo-valorativo suma tres fases y manipula variables.", "El embudo: de técnicas amplias y baratas a técnicas específicas y rigurosas."], "preguntas": [{"q": "¿Cuáles son los dos filtros éticos de la fase uno?", "a": "Licitud, si la demanda es éticamente aceptable, y capacitación, si el evaluador tiene la competencia técnica. Después se pide el consentimiento informado.", "s": 872.4, "e": 878.4}, {"q": "\"JM cumplirá criterios de TDAH según el DSM\". ¿Qué tipo de supuesto es?", "a": "Un supuesto de semejanza, porque pregunta si el sujeto calza con una categoría diagnóstica.", "s": 896.9, "e": 902.9}, {"q": "Si los resultados contradicen las hipótesis en la fase tres, ¿qué hace el evaluador?", "a": "Vuelve a la fase dos, reformula las hipótesis y selecciona nuevas pruebas.", "s": 915.7, "e": 921.7}, {"q": "¿Cuándo es obligatorio el enfoque interventivo-valorativo y cuántas fases tiene en total?", "a": "Cuando la demanda exige intervención y cambio; integra las cuatro fases del descriptivo-predictivo más tres, siete en total.", "s": 933.8, "e": 939.9}], "ondas": [0.86, 0.78, 0.74, 0.73, 0.79, 0.75, 0.8, 0.75, 0.91, 0.84, 0.85, 0.79, 0.9, 0.76, 0.87, 0.97, 0.82, 0.65, 0.96, 0.87, 0.81, 0.88, 0.89, 0.72, 0.75, 0.8, 0.92, 0.9, 0.89, 0.64, 0.96, 0.86, 0.7, 0.74, 0.82, 0.8, 0.64, 0.81, 0.89, 0.73, 0.83, 0.88, 0.81, 0.89, 0.88, 0.95, 0.8, 0.82, 0.81, 0.74, 0.82, 0.74, 0.83, 0.81, 0.84, 0.93, 0.83, 0.78, 0.88, 1.0, 0.75, 0.81, 0.78, 0.81, 0.67, 0.78, 0.81, 0.8, 0.88, 0.79, 0.93, 0.63, 0.81, 0.88, 0.74, 0.83, 0.93, 0.7, 0.88, 0.89, 0.86, 0.93, 0.81, 0.9, 0.76, 0.91, 0.78, 0.86, 0.83, 0.85, 0.69, 0.9, 0.96, 0.91, 0.97, 0.83, 0.9, 0.9, 0.86, 0.77, 0.82, 0.72, 0.78, 0.83, 0.83, 0.67, 0.56, 0.77, 0.81, 0.56, 0.74, 0.46, 0.86, 0.47, 0.89, 0.76, 0.73, 0.77, 0.78, 0.58]}, {"n": "03", "archivo": "03_entrevista_psicologica", "titulo": "La entrevista psicológica: qué, cómo y dónde", "dur": 944.3, "resumen": "La herramienta más usada en la práctica: cómo se define, cómo se conduce y cómo se adapta a cada contexto, con la pauta de aplicación paso a paso.", "temas": ["Definición, fundamentos teóricos (comunicación, Rogers, psicología cognitiva) y elementos esenciales.", "Clasificación: estructurada, semiestructurada y no estructurada; garantías científicas y éticas.", "Preparación, las cuatro actitudes del entrevistador y la comunicación verbal y no verbal.", "Las diez técnicas de intervención verbal (paráfrasis, reflejo, clarificación, resumen, etc.).", "Fases inicial, intermedia y final; rapport y adaptación al entrevistado.", "Ámbitos de salud, laboral y educativo; adaptaciones para niños, adolescentes y adultos.", "La pauta de aplicación en seis pasos, el ejemplo de pauta estructurada y los talleres prácticos."], "clave": ["La entrevista es un proceso técnico, planificado y ético.", "Tres tipos según estructura.", "Diez técnicas verbales (paráfrasis = contenido; reflejo = emoción).", "Tres fases, con el rapport como base.", "La pauta de seis pasos."], "preguntas": [{"q": "¿Cuál es la diferencia fundamental entre una entrevista psicológica y una conversación cotidiana?", "a": "El objetivo y la planificación de la interacción; la entrevista tiene intencionalidad, estructura y objetivos definidos.", "s": 830.8, "e": 836.8}, {"q": "El entrevistador dice \"se siente angustiado porque tiene que hacer malabarismos para llegar a fin de mes\". ¿Qué técnica es?", "a": "Un reflejo, porque devuelve el sentimiento percibido. Es una respuesta facilitadora.", "s": 854.4, "e": 860.4}, {"q": "¿Qué técnica es más adecuada para aclarar una idea distorsionada o confusa del entrevistado?", "a": "La clarificación.", "s": 874.1, "e": 880.1}, {"q": "Nombra tres principios éticos fundamentales de la entrevista.", "a": "Confidencialidad, consentimiento informado y respeto; el apunte también menciona honestidad y responsabilidad.", "s": 887.7, "e": 893.7}], "ondas": [0.96, 0.75, 0.77, 0.89, 0.78, 0.88, 0.93, 0.81, 0.83, 0.8, 0.79, 0.96, 0.87, 0.96, 0.82, 0.83, 0.92, 0.82, 0.93, 0.86, 0.76, 0.72, 0.88, 0.92, 0.73, 0.87, 0.75, 0.86, 0.86, 0.76, 0.77, 0.81, 0.73, 0.72, 0.72, 0.87, 0.84, 0.84, 0.84, 0.88, 0.83, 0.8, 0.75, 0.86, 0.79, 0.79, 0.79, 0.97, 0.91, 0.62, 0.92, 0.77, 1.0, 0.77, 0.79, 0.8, 0.78, 0.82, 0.9, 0.88, 0.82, 0.73, 0.82, 0.85, 0.72, 0.85, 0.86, 0.77, 0.84, 0.93, 0.75, 0.8, 0.98, 0.78, 0.86, 0.82, 0.69, 0.97, 0.84, 0.77, 0.7, 0.88, 0.76, 0.77, 0.77, 0.77, 0.88, 0.7, 0.87, 0.96, 0.92, 0.83, 0.93, 0.89, 0.99, 0.76, 0.85, 0.96, 0.85, 0.93, 0.92, 0.79, 0.91, 0.85, 0.81, 0.67, 0.78, 0.82, 0.61, 0.77, 0.83, 0.39, 0.74, 0.63, 0.78, 0.82, 0.76, 0.79, 0.78, 0.65]}, {"n": "04", "archivo": "04_entrevista_garantias_e_hipotesis", "titulo": "La entrevista como estrategia: usos, garantías y comprobación de hipótesis", "dur": 922.4, "resumen": "Cuánto vale la información de una entrevista y cómo se usa dentro del proceso de evaluación: problemas, formatos, comprobación de hipótesis y garantías.", "temas": ["La entrevista como primer paso: propósitos según el área y características (basada en el autoinforme).", "Fortalezas y debilidades del autoinforme; los dos problemas principales; postura de los distintos paradigmas.", "Componentes: entrevistador, entrevistado e información obtenida.", "Tres momentos de uso; la primera entrevista en contextos clínico, forense/salud mental y laboral.", "Formatos (estructuración y directividad) y análisis de cantidad y calidad de la información.", "Comprobación de hipótesis de cuantificación, semejanza (SCID, CIDI) y ajuste al criterio; comunicación de resultados.", "Garantías de fiabilidad, validez y precisión; estrategias de muestreo y de reconocimiento; nivel de estructuración e índice kappa."], "clave": ["La entrevista es el primer paso y se basa en el autoinforme.", "Tres componentes.", "Tres momentos de uso.", "Técnica de segundo nivel para comprobar hipótesis.", "Garantías: fiabilidad, validez y precisión."], "preguntas": [{"q": "¿Cuáles son los dos grandes problemas asociados al uso de la entrevista?", "a": "La dependencia del autoinforme y su similitud con la conversación cotidiana, que hace creer que no requiere entrenamiento.", "s": 802.4, "e": 808.5}, {"q": "Nombra las tres garantías que debe cumplir la información de una entrevista.", "a": "Fiabilidad, validez y precisión.", "s": 822.0, "e": 828.1}, {"q": "Si quiero comprobar que un paciente cumple criterios del DSM mediante entrevista, ¿qué tipo de hipótesis es y qué instrumento podría usar?", "a": "Una hipótesis de semejanza; podría usar una entrevista estructurada como la SCID.", "s": 841.3, "e": 847.3}, {"q": "¿Qué es la estrategia de muestreo para mejorar la fiabilidad de una entrevista?", "a": "Preguntar por una muestra representativa de conductas pasadas concretas, por ejemplo día por día, en lugar de preguntas generales.", "s": 858.8, "e": 864.8}], "ondas": [0.94, 0.73, 0.75, 0.87, 0.91, 0.74, 0.7, 0.86, 0.75, 0.83, 0.69, 0.93, 0.86, 0.69, 0.93, 0.8, 0.74, 0.82, 0.81, 0.81, 0.81, 0.8, 0.85, 0.96, 0.76, 0.89, 0.82, 0.89, 0.83, 0.79, 0.93, 0.85, 0.9, 0.77, 0.87, 0.84, 0.86, 0.8, 0.79, 0.92, 0.88, 0.97, 0.76, 0.88, 0.91, 0.95, 0.76, 0.92, 0.88, 0.74, 0.87, 0.88, 0.79, 0.84, 0.9, 0.82, 0.66, 0.92, 0.85, 0.87, 0.72, 0.94, 0.85, 0.85, 0.69, 0.83, 0.86, 0.79, 0.76, 0.87, 0.79, 0.89, 0.96, 1.0, 0.71, 0.81, 0.96, 0.97, 0.68, 0.77, 0.76, 0.93, 0.75, 0.86, 0.82, 0.83, 0.77, 0.81, 0.87, 0.86, 0.72, 0.97, 0.92, 0.82, 0.77, 0.81, 0.89, 0.81, 0.86, 0.73, 0.89, 0.84, 0.99, 0.76, 0.56, 0.89, 0.85, 0.43, 0.89, 0.52, 0.79, 0.72, 0.72, 0.83, 0.73, 0.86, 0.81, 0.75, 0.77, 0.57]}, {"n": "05", "archivo": "05_observacion_fundamentos", "titulo": "La observación: fundamentos, instrumentos y ejemplos", "dur": 886.2, "resumen": "Qué distingue a la observación científica de simplemente mirar, con qué instrumentos se registra y cómo se usa en contextos clínicos, educativos y hospitalarios.", "temas": ["Definición e importancia; observación científica y no científica.", "Cinco pares de modalidades: directa/indirecta, participante/no participante, estructurada/no estructurada, de campo/laboratorio, individual/equipo.", "El proceso en cinco pasos y la planificación.", "Instrumentos: listas de cotejo, registros anecdóticos, escalas de apreciación, registros narrativos y mecánicos.", "Condiciones de la observación científica y fuentes de error (efecto halo, severidad, indulgencia, tendencia central).", "Tipos de muestreo, unidades de medida, ventajas y limitaciones.", "La observación en el método clínico y ejemplos en aula, recreo, familia, comunidad y hospital."], "clave": ["La observación científica es deliberada, sistemática, planificada y registrada.", "Cinco pares de modalidades.", "Cinco instrumentos de registro.", "Tres fuentes de error.", "En el método clínico se observa lo que el sujeto es, lo que se agrega y lo que comunica."], "preguntas": [{"q": "Un psicólogo revisa las notas de enfermería de un paciente hospitalizado para identificar patrones de conducta. ¿Qué modalidad de observación es?", "a": "Observación indirecta, porque se basa en registros previos hechos por otros observadores.", "s": 762.1, "e": 768.1}, {"q": "Nombra las tres fuentes de error en la observación y un ejemplo de error del observador.", "a": "El observador, el instrumento y el objeto observado. Errores del observador son las inferencias incorrectas, el efecto halo, la severidad o indulgencia y la tendencia central.", "s": 780.3, "e": 786.3}, {"q": "¿Qué instrumento usarías para marcar si un estudiante presenta o no ciertas conductas durante una actividad grupal?", "a": "Una lista de cotejo, que registra presencia o ausencia de conductas.", "s": 806.4, "e": 812.4}, {"q": "¿Cuáles son las cinco unidades de medida de la observación?", "a": "Ocurrencia, frecuencia, latencia, duración e intensidad.", "s": 822.7, "e": 828.7}], "ondas": [0.95, 0.71, 0.8, 0.95, 0.91, 1.0, 0.79, 0.67, 0.79, 0.79, 0.81, 0.92, 0.89, 0.82, 0.63, 0.91, 0.85, 0.75, 0.88, 0.88, 0.9, 0.95, 0.89, 0.82, 0.94, 0.71, 0.74, 0.78, 0.79, 0.92, 0.72, 0.89, 0.79, 0.77, 0.9, 0.71, 0.95, 0.78, 0.84, 0.82, 0.78, 0.87, 0.9, 0.89, 0.95, 0.9, 0.83, 0.78, 0.89, 0.79, 0.87, 0.79, 0.86, 0.81, 0.85, 0.88, 0.98, 0.79, 0.87, 0.9, 0.78, 0.74, 0.84, 0.93, 0.78, 0.93, 0.96, 0.69, 0.86, 0.92, 0.94, 0.76, 0.88, 0.92, 0.89, 0.71, 0.91, 0.83, 0.99, 0.8, 0.84, 0.87, 0.91, 0.93, 0.6, 0.98, 0.82, 0.99, 0.88, 0.91, 0.87, 0.69, 0.85, 0.8, 0.87, 0.75, 0.88, 0.83, 0.95, 0.87, 0.89, 0.77, 0.87, 0.44, 0.75, 0.81, 0.63, 0.9, 0.8, 0.34, 0.83, 0.61, 0.74, 0.78, 0.85, 0.94, 0.86, 0.83, 0.78, 0.55]}, {"n": "06", "archivo": "06_observacion_sistematica_y_autoinformes", "titulo": "Observación sistemática y autoinformes", "dur": 896.7, "resumen": "Profundiza la observación (qué, cómo, con qué, cuándo y dónde observar) y presenta los autoinformes como tercera estrategia de evaluación.", "temas": ["Definición de observación sistemática, situaciones en que es la más adecuada y observación como método o como técnica.", "Relación observador-observado, modalidades de conducta y las cuatro unidades de análisis.", "Unidades de medida y técnicas de registro (narrativos, escalas, registros de conducta, matrices de interacción, mapas de conducta).", "Muestreo de tiempo, de situaciones y de sujetos; observación natural y análoga.", "Autoinformes: definición, consideraciones, procesamiento de la información y precisión según temporalidad.", "Accesibilidad, contrastabilidad y triangulación; autoinformes directos e indirectos.", "Variables que evalúan (rasgos, estados, repertorios conductuales y cognitivos), tipos de preguntas y de respuestas."], "clave": ["Observación sistemática: qué observar, qué medir, con qué registrar y cuándo/dónde.", "Cuatro unidades de análisis observacionales.", "La precisión del autoinforme baja con la elaboración y la distancia temporal.", "Accesibilidad, contrastabilidad y triangulación.", "Autoinformes directos e indirectos."], "preguntas": [{"q": "En el apunte, ¿cuáles son los tres tipos de muestreo en observación?", "a": "Muestreo de tiempo, de situaciones y de sujetos.", "s": 780.6, "e": 786.6}, {"q": "¿Qué tipo de autoinforme tiene mayor precisión según su temporalidad?", "a": "El concurrente, sobre lo que la persona percibe en ese momento.", "s": 796.4, "e": 802.4}, {"q": "Si el autoinforme de ansiedad no coincide con el registro fisiológico, ¿se invalida?", "a": "No; las respuestas emocionales y fisiológicas no siempre covarían, y esa discrepancia puede ser un dato clínico relevante.", "s": 813.9, "e": 819.9}, {"q": "Diferencia entre autoinforme directo e indirecto.", "a": "El directo se interpreta literalmente como expresión de la experiencia; el indirecto se interpreta como indicador de una dimensión más amplia, junto con otros ítems.", "s": 833.0, "e": 839.0}], "ondas": [0.91, 0.75, 0.85, 0.79, 0.86, 0.72, 0.8, 0.85, 0.82, 0.83, 0.81, 0.82, 0.91, 0.93, 0.85, 0.92, 0.8, 0.94, 0.77, 0.9, 0.82, 0.69, 0.91, 0.78, 0.96, 0.72, 0.81, 0.9, 0.88, 0.8, 0.82, 0.91, 0.96, 0.92, 0.67, 0.88, 0.85, 0.73, 0.95, 0.77, 0.79, 0.83, 0.94, 0.77, 0.82, 0.91, 0.91, 0.98, 0.81, 0.79, 0.85, 0.79, 0.8, 0.84, 0.87, 0.95, 0.73, 0.99, 0.89, 0.96, 0.69, 0.9, 0.86, 0.88, 0.96, 0.78, 0.86, 0.89, 0.83, 0.91, 0.85, 0.91, 0.88, 0.77, 0.66, 0.95, 0.79, 0.86, 0.92, 0.79, 0.88, 0.89, 1.0, 0.92, 0.74, 0.87, 0.91, 0.77, 0.84, 0.93, 0.95, 0.81, 0.92, 0.85, 0.97, 0.91, 0.96, 0.78, 0.63, 0.79, 0.88, 0.86, 0.97, 0.69, 0.57, 0.64, 0.73, 0.68, 0.83, 0.5, 0.84, 0.69, 0.87, 0.84, 0.77, 0.84, 0.77, 0.79, 0.76, 0.54]}, {"n": "07", "archivo": "07_motivo_consulta_e_hipotesis", "titulo": "Del motivo de consulta a la construcción de hipótesis clínicas", "dur": 920.3, "resumen": "Cómo pasar de lo que la persona cuenta a un problema de evaluación delimitado y a hipótesis clínicas que guíen la elección de instrumentos.", "temas": ["Fases de la primera entrevista clínica (inicio, desarrollo y cierre).", "Motivo de consulta y sus distinciones: motivo manifiesto, demanda, problema psicológico y motivo de derivación.", "Las doce preguntas orientadoras y la construcción clínica del motivo de consulta.", "Relación entre motivo de consulta e hipótesis; secuencia del proceso en cinco pasos.", "Los siete tipos de hipótesis: descriptiva, diagnóstica, de cuantificación, de asociación, predictiva, explicativa y funcional.", "Fórmula para formular hipótesis y los cinco pasos para construirlas; de la hipótesis a la pregunta de evaluación.", "Los ocho criterios para seleccionar un instrumento y las partes 1 y 2 de la actividad del caso Valentina."], "clave": ["El motivo de consulta se construye clínicamente.", "Distinguir motivo manifiesto, demanda, problema y derivación.", "Siete tipos de hipótesis.", "Hipótesis = problema + factores + mecanismo + mantenimiento.", "La hipótesis orienta la pregunta de evaluación y la elección de instrumentos."], "preguntas": [{"q": "Un paciente dice \"quiero aprender a controlar mis nervios\". ¿Es motivo manifiesto, demanda o problema psicológico?", "a": "Es la demanda, porque expresa lo que espera obtener del proceso.", "s": 803.7, "e": 809.7}, {"q": "\"La evitación disminuye temporalmente la ansiedad y refuerza la conducta evitativa\". ¿Qué tipo de hipótesis es?", "a": "Funcional, porque relaciona antecedentes, conducta y consecuencias que mantienen el problema.", "s": 823.1, "e": 829.1}, {"q": "¿Cuáles son los cuatro componentes de la fórmula para formular una hipótesis?", "a": "Problema observado, posibles factores asociados, mecanismo psicológico y consecuencias o mantenimiento.", "s": 841.3, "e": 847.3}, {"q": "Menciona cuatro de los ocho criterios para seleccionar un instrumento.", "a": "Pertinencia, validez, confiabilidad, población, adaptación, normas, aplicación y utilidad clínica; cualquiera cuatro.", "s": 860.3, "e": 866.3}], "ondas": [0.91, 0.77, 0.79, 0.88, 0.71, 0.8, 0.86, 0.71, 0.85, 0.81, 0.74, 0.85, 0.78, 0.9, 0.88, 0.83, 0.86, 0.79, 0.84, 0.86, 0.87, 0.77, 0.81, 0.88, 0.79, 0.89, 0.97, 0.83, 0.86, 0.86, 0.86, 0.82, 0.67, 0.75, 0.79, 0.77, 0.88, 0.8, 0.94, 0.87, 0.76, 0.83, 0.88, 0.92, 0.8, 0.78, 0.88, 0.85, 0.9, 0.86, 0.9, 0.81, 0.8, 0.92, 0.9, 0.81, 0.81, 0.85, 0.86, 0.89, 0.89, 0.84, 0.89, 0.96, 0.64, 0.84, 0.83, 0.84, 0.83, 0.84, 0.93, 0.87, 0.72, 0.81, 0.79, 0.67, 0.95, 0.81, 0.86, 0.93, 0.89, 0.8, 0.75, 0.75, 0.92, 0.83, 0.69, 0.86, 0.8, 0.77, 0.69, 0.78, 0.8, 0.79, 1.0, 0.75, 0.95, 0.91, 0.88, 0.88, 0.88, 0.83, 0.95, 0.77, 0.84, 0.56, 0.86, 0.46, 0.82, 0.65, 0.6, 0.89, 0.38, 0.81, 0.75, 0.89, 0.82, 0.86, 0.81, 0.56]}, {"n": "08", "archivo": "08_proyectivas_y_cuestionarios", "titulo": "Técnicas proyectivas y cuestionarios: STAI, BDI-II, PHQ-9 y GAD-7", "dur": 950.9, "resumen": "Los instrumentos del apunte: qué mide cada uno, cómo se aplica e interpreta y, sobre todo, qué no se puede concluir a partir de un resultado.", "temas": ["Técnicas proyectivas: definición, características y concepto de proyección.", "Instrumentos verbales: Rorschach, TAT y CAT.", "Técnicas gráficas: persona bajo la lluvia, HTP, figura humana (materiales y consigna) y dibujo de la familia.", "Dimensiones e indicadores gráficos (tamaño, trazo, ubicación, emplazamiento) y cómo interpretarlos sin sobreinterpretar.", "Cuestionarios: características, formatos y diferencia entre cuestionario, escala, inventario y test psicométrico.", "STAI (ansiedad estado-rasgo) y BDI-II (intensidad de síntomas depresivos): estructura, puntuación e interpretación.", "PHQ-9 y GAD-7, comparación de los cuatro instrumentos y partes 3 y 4 del caso Valentina."], "clave": ["Las proyectivas usan estímulos ambiguos; sus interpretaciones son hipótesis.", "No interpretar indicadores aislados.", "No todo cuestionario es un test psicométrico.", "STAI: estado/rasgo; BDI-II y PHQ-9: intensidad depresiva; GAD-7: cribado de ansiedad generalizada.", "Un puntaje alto indica más presencia del atributo, no un diagnóstico."], "preguntas": [{"q": "¿Por qué no se puede concluir que alguien es inseguro porque dibujó una figura pequeña?", "a": "Porque el tamaño es descriptivo y depende de edad, desarrollo, experiencia gráfica, motricidad, comprensión de la consigna, estilo y otros indicadores; su significado debe contrastarse.", "s": 829.9, "e": 835.9}, {"q": "¿Qué diferencia hay entre ansiedad-estado y ansiedad-rasgo en el STAI?", "a": "El estado es una condición transitoria que depende de la situación; el rasgo es una disposición relativamente estable a percibir situaciones como amenazantes.", "s": 854.6, "e": 860.6}, {"q": "¿Cuántos ítems tiene el BDI-II, qué periodo evalúa y cuál es su rango?", "a": "Veintiún ítems, las últimas dos semanas incluyendo el día de aplicación, y de cero a sesenta y tres puntos.", "s": 876.2, "e": 882.2}, {"q": "¿Qué instrumento de los vistos es de protocolo público y validado en Chile para síntomas depresivos?", "a": "El PHQ-9.", "s": 896.8, "e": 902.8}], "ondas": [0.88, 0.82, 0.8, 0.88, 0.78, 0.75, 0.82, 0.86, 0.71, 0.89, 0.78, 0.76, 0.77, 0.78, 0.89, 0.84, 0.82, 0.76, 0.76, 0.88, 0.78, 0.79, 0.81, 0.59, 0.82, 0.83, 0.82, 0.88, 0.78, 0.87, 0.85, 0.84, 0.69, 0.77, 0.7, 1.0, 0.76, 0.86, 0.83, 0.84, 0.9, 0.83, 0.77, 0.82, 0.77, 0.67, 0.81, 0.81, 0.73, 0.79, 0.78, 0.8, 0.84, 0.79, 0.77, 0.74, 0.9, 0.78, 0.83, 0.84, 0.84, 0.82, 0.93, 0.89, 0.89, 0.83, 0.77, 0.79, 0.84, 0.87, 0.89, 0.88, 0.81, 0.84, 0.73, 0.72, 0.89, 0.89, 0.87, 0.82, 0.79, 0.86, 0.87, 0.73, 0.9, 0.65, 0.91, 0.79, 0.83, 0.79, 0.96, 0.69, 0.97, 0.84, 0.78, 0.92, 0.83, 0.82, 0.82, 0.76, 0.85, 0.94, 0.91, 0.73, 0.78, 0.66, 0.87, 0.77, 0.63, 0.73, 0.68, 0.81, 0.82, 0.37, 0.7, 0.75, 0.93, 0.77, 0.86, 0.59]}, {"n": "09", "archivo": "09_informe_psicologico", "titulo": "El informe psicológico: estructura, componentes y criterios", "dur": 943.8, "resumen": "El producto final del proceso: cómo se estructura, qué va en cada parte y cómo redactarlo de forma objetiva, fundamentada y ética.", "temas": ["Definición del informe y sus cinco funciones (descriptiva, explicativa, diagnóstica, orientadora y comunicativa).", "Seis características de un buen informe: claro, objetivo, preciso, fundamentado, coherente y ético.", "Las diez partes del informe con su pregunta guía y las tres preguntas fundamentales.", "Cada parte con ejemplos de redacción, destacando la diferencia entre observación e interpretación.", "Resultados, análisis e integración, conclusiones (con recursos y limitaciones) y recomendaciones.", "Criterios éticos: confidencialidad, consentimiento, dignidad, competencia, responsabilidad y pertinencia.", "Lenguaje adecuado e inadecuado y actividad del caso Camila (propuesta de organización)."], "clave": ["El informe es un documento técnico que responde a un motivo de consulta.", "Cinco funciones.", "Seis características.", "Diez partes: datos, significado y decisión.", "Describir sin juzgar y no basar conclusiones en un solo instrumento."], "preguntas": [{"q": "Nombra las diez partes del informe en orden.", "a": "Identificación, motivo de consulta, antecedentes relevantes, metodología e instrumentos, observación conductual, resultados, análisis e integración, conclusiones, recomendaciones, e identificación profesional y firma.", "s": 821.8, "e": 827.8}, {"q": "\"Camila presenta ansiedad\". ¿Es una observación o una interpretación, y en qué parte del informe cabría?", "a": "Es una interpretación o hipótesis; no va en la observación conductual, y solo cabría en conclusiones si está fundamentada por la integración de datos.", "s": 851.9, "e": 858.0}, {"q": "¿Qué característica de un buen informe exige diferenciar hechos observados de interpretaciones?", "a": "La objetividad.", "s": 874.3, "e": 880.3}, {"q": "¿Qué principio ético indica compartir solo la información necesaria para la finalidad del informe?", "a": "La pertinencia.", "s": 889.4, "e": 895.5}], "ondas": [1.0, 0.7, 0.74, 0.98, 0.9, 0.63, 0.77, 0.75, 0.86, 0.84, 0.9, 0.91, 0.84, 0.64, 0.82, 0.9, 0.88, 0.71, 0.83, 0.72, 0.84, 0.7, 0.86, 0.83, 0.83, 0.85, 0.73, 0.81, 0.74, 0.8, 0.82, 0.84, 0.74, 0.86, 0.87, 0.97, 0.77, 0.88, 0.84, 0.84, 0.95, 0.83, 0.81, 0.97, 0.82, 0.85, 0.84, 0.67, 0.85, 0.89, 0.85, 0.93, 0.77, 0.98, 0.86, 0.85, 0.83, 0.75, 0.85, 0.74, 0.81, 0.9, 0.75, 0.85, 0.79, 0.83, 0.99, 0.76, 0.89, 0.84, 0.88, 0.87, 0.85, 0.78, 0.95, 0.72, 0.63, 0.85, 0.82, 0.81, 0.8, 0.88, 0.93, 0.97, 0.85, 0.96, 0.82, 0.82, 0.97, 0.94, 0.85, 0.87, 0.89, 0.89, 0.83, 0.83, 0.92, 0.92, 0.9, 0.79, 0.86, 0.85, 0.98, 0.74, 0.73, 0.85, 0.84, 0.82, 0.49, 0.96, 0.77, 0.38, 0.84, 0.43, 0.79, 0.68, 0.77, 0.86, 0.67, 0.88]}];
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const KEY = 'podcast-ep-v1';
+const RATES = [1, 1.25, 1.5, 0.9];
+let st = { cur: 0, pos: {}, done: {}, rate: 1 };
+try { Object.assign(st, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+const aud = $('aud');
+let cur = Math.min(st.cur || 0, EP.length - 1), revealed = {}, lastQ = -1;
+
+function drawWave() {
+  const e = EP[cur], w = $('wave');
+  w.innerHTML = e.ondas.map(v => `<i style="height:${Math.max(4, v * 100)}%"></i>`).join('') +
+    e.preguntas.map((q, i) => `<span class="cue" title="Pregunta ${i + 1}" style="left:${q.s / e.dur * 100}%"></span>`).join('') +
+    '<span class="head" id="head"></span>';
+  paint();
+}
+function paint() {
+  const e = EP[cur], t = aud.currentTime || st.pos[e.n] || 0, f = Math.min(1, t / e.dur);
+  const bars = $('wave').querySelectorAll('i'), k = Math.round(f * bars.length);
+  bars.forEach((b, i) => b.classList.toggle('on', i < k));
+  const h = $('head'); if (h) h.style.left = (f * 100) + '%';
+  $('wave').setAttribute('aria-valuenow', Math.round(f * 100));
+  $('tCur').textContent = fmt(t); $('tDur').textContent = fmt(e.dur);
+}
+function lista() {
+  const n = EP.filter(e => st.done[e.n]).length;
+  $('serie').innerHTML = `<b>${n} de ${EP.length}</b> episodios escuchados`;
+  $('lista').innerHTML = EP.map((e, i) => {
+    const p = st.done[e.n] ? 100 : Math.min(100, (st.pos[e.n] || 0) / e.dur * 100);
+    return `<button class="ep${i === cur ? ' sel' : ''}" data-i="${i}" aria-current="${i === cur}">
+      <span class="num">${esc(e.n)}</span><span class="t">${esc(e.titulo)}</span>
+      <span class="d${st.done[e.n] ? ' ok' : ''}">${st.done[e.n] ? '✓ escuchado' : fmt(e.dur)}</span>
+      <span class="bar"><span style="width:${p}%"></span></span></button>`;
+  }).join('');
+}
+function ficha() {
+  const e = EP[cur];
+  $('ficha').innerHTML = `<h3>Episodio ${esc(e.n)}</h3><p class="res">${esc(e.resumen)}</p>
+    <h4>Contenidos, en el orden del audio</h4><ol>${e.temas.map(t => `<li>${esc(t)}</li>`).join('')}</ol>
+    <h4>Preguntas tipo prueba</h4>${e.preguntas.map((q, i) => `<div class="qa"><b>${i + 1}. ${esc(q.q)}</b>
+      <p class="ans" id="fa${i}" hidden>${esc(q.a)}</p><button class="btn" data-a="${i}">Ver respuesta</button>
+      <button class="btn" data-go="${i}">Escuchar en el audio</button></div>`).join('')}
+    <h4>Cinco conceptos clave</h4><ul>${e.clave.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
+    <div class="mark"><button class="btn" id="bDone">${st.done[e.n] ? 'Marcar como no escuchado' : 'Marcar como escuchado'}</button>
+    <button class="btn" id="bZero">Empezar desde el inicio</button></div>`;
+}
+function load(i, play) {
+  cur = (i + EP.length) % EP.length; st.cur = cur; save();
+  const e = EP[cur];
+  aud.src = 'audio/' + e.archivo + '.mp3';
+  aud.playbackRate = st.rate;
+  $('nNum').textContent = e.n; $('nTit').textContent = e.titulo;
+  $('nSub').textContent = `${fmt(e.dur)} · 4 preguntas tipo prueba`;
+  revealed = {}; lastQ = -1; $('quiz').classList.remove('show');
+  drawWave(); lista(); ficha(); media();
+  const p = st.pos[e.n] || 0;
+  const go = () => { if (p && p < e.dur - 5) aud.currentTime = p; if (play) start(); };
+  if (aud.readyState >= 1) go(); else aud.addEventListener('loadedmetadata', go, { once: true });
+}
+function start() { aud.play().catch(() => {}); }
+function icon() {
+  $('icon').innerHTML = aud.paused ? '<path d="M8 5v14l11-7z"/>' : '<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>';
+  $('bPlay').setAttribute('aria-label', aud.paused ? 'Reproducir' : 'Pausar');
+}
+function quiz() {
+  const e = EP[cur], t = aud.currentTime;
+  const i = e.preguntas.findIndex(q => t >= q.s - 9 && t <= q.e + 12);
+  const box = $('quiz');
+  if (i < 0) { box.classList.remove('show'); lastQ = -1; return; }
+  const q = e.preguntas[i];
+  if (i !== lastQ) {
+    lastQ = i;
+    $('qLbl').textContent = `Pregunta ${i + 1} de 4 · piénsala antes de la respuesta`;
+    $('qTxt').textContent = q.q; $('qAns').textContent = q.a;
+  }
+  const open = revealed[i] || t > q.e;
+  $('qAns').hidden = !open; $('qBtn').hidden = open;
+  box.classList.add('show');
+}
+function media() {
+  if (!('mediaSession' in navigator)) return;
+  const e = EP[cur];
+  try {
+    navigator.mediaSession.metadata = new MediaMetadata({ title: `${e.n} · ${e.titulo}`, artist: 'Podcast de estudio', album: 'Evaluación Psicológica' });
+    navigator.mediaSession.setActionHandler('play', start);
+    navigator.mediaSession.setActionHandler('pause', () => aud.pause());
+    navigator.mediaSession.setActionHandler('seekbackward', () => skip(-15));
+    navigator.mediaSession.setActionHandler('seekforward', () => skip(15));
+    navigator.mediaSession.setActionHandler('previoustrack', () => load(cur - 1, true));
+    navigator.mediaSession.setActionHandler('nexttrack', () => load(cur + 1, true));
+  } catch (err) {}
+}
+function skip(s) { aud.currentTime = Math.max(0, Math.min(EP[cur].dur, aud.currentTime + s)); paint(); quiz(); }
+function seekAt(x) {
+  const r = $('wave').getBoundingClientRect();
+  aud.currentTime = Math.max(0, Math.min(1, (x - r.left) / r.width)) * EP[cur].dur; paint(); quiz();
+}
+
+$('bPlay').onclick = () => aud.paused ? start() : aud.pause();
+$('bBack').onclick = () => skip(-15);
+$('bFwd').onclick = () => skip(15);
+$('bPrev').onclick = () => load(cur - 1, !aud.paused);
+$('bNext').onclick = () => load(cur + 1, !aud.paused);
+$('bRate').onclick = () => {
+  st.rate = RATES[(RATES.indexOf(st.rate) + 1) % RATES.length] || 1;
+  aud.playbackRate = st.rate; $('bRate').textContent = String(st.rate).replace('.', ',') + '×'; save();
+};
+$('qBtn').onclick = () => { revealed[lastQ] = true; quiz(); };
+let drag = false;
+$('wave').addEventListener('pointerdown', ev => { drag = true; $('wave').setPointerCapture(ev.pointerId); seekAt(ev.clientX); });
+$('wave').addEventListener('pointermove', ev => { if (drag) seekAt(ev.clientX); });
+$('wave').addEventListener('pointerup', () => { drag = false; });
+$('wave').addEventListener('keydown', ev => {
+  if (ev.key === 'ArrowLeft') { skip(-15); ev.preventDefault(); }
+  if (ev.key === 'ArrowRight') { skip(15); ev.preventDefault(); }
+});
+$('lista').onclick = ev => { const b = ev.target.closest('.ep'); if (b) load(+b.dataset.i, true); };
+$('ficha').onclick = ev => {
+  const a = ev.target.closest('[data-a]'), g = ev.target.closest('[data-go]');
+  if (a) { $('fa' + a.dataset.a).hidden = false; a.hidden = true; }
+  if (g) { aud.currentTime = Math.max(0, EP[cur].preguntas[+g.dataset.go].s - 8); start(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+  if (ev.target.id === 'bDone') { const n = EP[cur].n; st.done[n] = !st.done[n]; save(); lista(); ficha(); }
+  if (ev.target.id === 'bZero') { aud.currentTime = 0; st.pos[EP[cur].n] = 0; save(); paint(); quiz(); }
+};
+aud.addEventListener('play', icon);
+aud.addEventListener('pause', () => { icon(); st.pos[EP[cur].n] = aud.currentTime; save(); lista(); });
+let tick = 0;
+aud.addEventListener('timeupdate', () => {
+  paint(); quiz();
+  if (++tick % 8 === 0) { st.pos[EP[cur].n] = aud.currentTime; save(); }
+});
+aud.addEventListener('ended', () => {
+  const n = EP[cur].n; st.done[n] = true; st.pos[n] = 0; save();
+  if (cur < EP.length - 1) load(cur + 1, true); else { lista(); ficha(); icon(); }
+});
+$('bRate').textContent = String(st.rate).replace('.', ',') + '×';
+load(cur, false);
+}
+</script>
+</body>
+</html>

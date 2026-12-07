@@ -62,6 +62,8 @@ Distinción entre observación e interpretación, criterios éticos, lenguaje ad
 - `guiones/` – guion de cada episodio en Markdown. Cada línea hablada empieza con `SOFIA:` o `TOMAS:`; `[PAUSA]` marca 5 s de silencio.
 - `audio/` – episodios en MP3.
 - `generar_audio.py` – genera los MP3 a partir de los guiones.
+- `reproductor.html` – reproductor web: lista de episodios, onda con las 4 preguntas marcadas, tarjeta de pregunta durante la pausa, velocidad, ±15 s y avance guardado. Ábrelo en el navegador junto a la carpeta `audio/`.
+- `Guia_de_contenidos_podcast.pdf` – guía con los contenidos, preguntas y conceptos clave de cada episodio.
 
 ## Volver a generar el audio
 
